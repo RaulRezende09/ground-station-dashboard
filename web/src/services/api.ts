@@ -55,3 +55,34 @@ export function fetchPasses(noradId: number, station: Station, minElevationDeg: 
     })
     return getJson<PassesResponse>(`/api/satellites/${noradId}/passes?${params}`)
 }
+
+export async function fetchSavedStation(): Promise<Station | null> {
+    const response = await fetch('/api/station')
+
+    // 204 No Content: nothing has been saved yet.
+    if (response.status === 204) return null
+    if (!response.ok) throw new Error(`Request failed (${response.status})`)
+
+    return response.json() as Promise<Station>
+}
+
+export async function saveStation(station: Station): Promise<Station> {
+    const response = await fetch('/api/station', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(station),
+    })
+
+    if (!response.ok) {
+        let message = `Request failed (${response.status})`
+        try {
+            const body = await response.json()
+            if (body.error) message = body.error
+        } catch {
+            // the response was not JSON; keep the generic message
+        }
+        throw new Error(message)
+    }
+
+    return response.json() as Promise<Station>
+}
