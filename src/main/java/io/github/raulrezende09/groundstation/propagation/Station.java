@@ -8,6 +8,9 @@ public record Station (String name, double latitudeDeg, double longitudeDeg, dou
         if(name == null || name.isBlank()){
             throw new InvalidStationException("Station name must not be blank");
         }
+        if (name.length() > 60) {
+            throw new InvalidStationException("Station name must have at most 60 characters");
+        }
         if(!(latitudeDeg >= -90.0 && latitudeDeg <= 90.0)){
             throw new InvalidStationException("Latitude must be between -90 and 90 degrees");
         }
